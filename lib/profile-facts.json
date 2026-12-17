@@ -1,0 +1,17 @@
+{
+  "employmentStart": "2025-12-05",
+  "employmentStartLabel": "5 December 2025",
+  "employmentPeriod": "05 Dec 2025 – Present",
+  "employmentRole": "Software Developer",
+  "employmentType": "Full-time",
+  "email": "maruthi.y186@gmail.com",
+  "coreSkills": [
+    "Java 17",
+    "Spring Boot / REST APIs",
+    "React.js / JavaScript",
+    "Tailwind CSS / Radix UI",
+    "PostgreSQL",
+    "Git / GitHub",
+    "AWS / DigitalOcean"
+  ]
+}

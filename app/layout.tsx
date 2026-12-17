@@ -15,12 +15,12 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${profile.name} | ${profile.role}`,
-  description: `${profile.name} is a ${profile.role} in ${profile.location}. Explore his HRMS client work, F2Home marketplace and Arogya Mitra accessibility prototype.`,
+  description: `${profile.name} is a ${profile.role} in ${profile.location}. Explore HRMS and POS office work, the F2Home e-commerce learning project and Arogya Mitra.`,
   openGraph: {
     type: "website",
     siteName: `${profile.name} | Developer Portfolio`,
     title: `${profile.name} | ${profile.role}`,
-    description: "Spring Boot APIs, React interfaces, and real workflows. Explore HRMS, F2Home and Arogya Mitra.",
+    description: "Spring Boot APIs, React interfaces and database integrations. Explore HRMS, POS Billing, F2Home and Arogya Mitra.",
     images: [{ url: "/profile-office.png", width: 1448, height: 1086, alt: profile.name }],
   },
   twitter: { card: "summary", title: `${profile.name} | ${profile.role}`, description: "Java, Spring Boot and React developer. Explore my projects and HRMS case study.", images: ["/profile-office.png"] },

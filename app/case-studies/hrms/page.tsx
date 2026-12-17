@@ -42,6 +42,16 @@ export default function HrmsCaseStudy() {
       ]}
       sections={[
         {
+          id: "hr-interface",
+          title: "Employee and HR interfaces in one application",
+          intro: "The same React application and domain serve employee workflows and a separate HR management interface. Routes, navigation and available actions depend on the signed-in role and permissions.",
+          node: <InfoGrid cols={3} items={[
+            { title: "Employee workflows", text: "Attendance, leave, claims, advances and Task Management, with personal and team views where permitted." },
+            { title: "HR management", text: "An organization-wide dashboard with module-specific HR screens, users and onboarding management." },
+            { title: "Reports and DSR", text: "Report generation, daily status reporting, filters and exports within the same application shell." },
+          ]} />,
+        },
+        {
           id: "decisions",
           title: "Engineering decisions and tradeoffs",
           intro: "The challenge was keeping role, ownership and workflow state consistent across the interface and API. These choices explain how I approached it.",

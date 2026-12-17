@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "tmp/**",
+    ".github/modernize/.runtime/**",
     "next-env.d.ts",
   ]),
 ]);

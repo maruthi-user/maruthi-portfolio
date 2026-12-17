@@ -15,7 +15,7 @@ export default function ProjectShowcase({ p }: { p: Project }) {
           <p className="project-subtitle">{p.phone ? "Healthcare, in a familiar voice." : "A shorter journey from farm to home."}</p>
           <p data-reveal="lines">{p.pitch}</p>
           <ul className="stack-list" aria-label={p.name + " core technologies"}>
-            {(p.phone ? ["JavaScript", "Web Speech API", "Telugu / English"] : ["Java 17", "React", "PostgreSQL"]).map((item) => <li key={item}>{item}</li>)}
+            {p.coreTechnologies.map((item) => <li key={item}>{item}</li>)}
           </ul>
           <div className="portfolio-actions">
             {p.live && <Btn href={p.live} variant="solid" external>Live demo</Btn>}

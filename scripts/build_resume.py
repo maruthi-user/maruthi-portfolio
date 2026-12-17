@@ -1,78 +1,156 @@
-"""Build the public, text-selectable resume. Requires ReportLab."""
+"""Generate the template-style, text-selectable resume. Requires ReportLab."""
+import json
 from pathlib import Path
 from shutil import copy2
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Flowable
 
 ROOT = Path(__file__).resolve().parents[1]
+FACTS = json.loads((ROOT / "lib" / "profile-facts.json").read_text(encoding="utf-8"))
+PROJECTS = json.loads((ROOT / "lib" / "project-facts.json").read_text(encoding="utf-8"))
 OUTPUT = ROOT / "public" / "Maruthi_Yenumula_Resume.pdf"
-BACKUP = ROOT / "tmp" / "pdfs" / "resume-before-deployment-review.pdf"
+BACKUP = ROOT / "tmp" / "pdfs" / "resume-before-reference-format-2026-12-17.pdf"
 if OUTPUT.exists() and not BACKUP.exists():
     BACKUP.parent.mkdir(parents=True, exist_ok=True)
     copy2(OUTPUT, BACKUP)
 
-INK = colors.HexColor("#17263b")
-ACCENT = colors.HexColor("#176b80")
-body = ParagraphStyle("Body", fontName="Helvetica", fontSize=10, leading=13.5, textColor=INK, spaceAfter=4)
-small = ParagraphStyle("Small", parent=body, fontSize=9, leading=12, alignment=TA_CENTER)
-name = ParagraphStyle("Name", parent=body, fontName="Helvetica-Bold", fontSize=23, leading=27, alignment=TA_CENTER, spaceAfter=3)
-role = ParagraphStyle("Role", parent=small, fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=ACCENT)
-section = ParagraphStyle("Section", parent=body, fontName="Helvetica-Bold", fontSize=10, leading=14, textColor=ACCENT, spaceBefore=10, spaceAfter=5)
-heading = ParagraphStyle("Heading", parent=body, fontName="Helvetica-Bold", spaceBefore=3, spaceAfter=3)
-bullet = ParagraphStyle("Bullet", parent=body, leftIndent=10, firstLineIndent=-8, spaceAfter=3)
-story = []
+# Embedded serif text resembles the supplied template and remains selectable.
+FONT_DIR = Path("C:/Windows/Fonts")
+if (FONT_DIR / "times.ttf").exists():
+    for font, filename in [("ResumeSerif", "times.ttf"), ("ResumeSerif-Bold", "timesbd.ttf"), ("ResumeSerif-Italic", "timesi.ttf"), ("ResumeSerif-BoldItalic", "timesbi.ttf")]:
+        pdfmetrics.registerFont(TTFont(font, str(FONT_DIR / filename)))
+    pdfmetrics.registerFontFamily("ResumeSerif", normal="ResumeSerif", bold="ResumeSerif-Bold", italic="ResumeSerif-Italic", boldItalic="ResumeSerif-BoldItalic")
+    FONT = "ResumeSerif"
+else:
+    FONT = "Times-Roman"
 
-def p(text, style=body):
+BOLD = "ResumeSerif-Bold" if FONT == "ResumeSerif" else "Times-Bold"
+BODY = ParagraphStyle("Body", fontName=FONT, fontSize=10.8, leading=13.8, textColor=colors.black, spaceAfter=5)
+BULLET = ParagraphStyle("Bullet", parent=BODY, leftIndent=25, firstLineIndent=0, bulletIndent=13, bulletFontName=FONT, bulletFontSize=8, spaceAfter=5)
+PROJECT = ParagraphStyle("Project", parent=BODY, leftIndent=11, firstLineIndent=0, bulletIndent=0, bulletFontName=FONT, bulletFontSize=10)
+HEADING = ParagraphStyle("Heading", parent=BODY, fontName=BOLD, spaceBefore=3, spaceAfter=3, keepWithNext=True)
+
+class SectionRule(Flowable):
+    def __init__(self, title):
+        super().__init__()
+        self.title = title
+        self.height = 25
+        self.keepWithNext = True
+
+    def wrap(self, available_width, available_height):
+        self.width = available_width
+        return self.width, self.height
+
+    def draw(self):
+        self.canv.setFillColor(colors.black)
+        self.canv.setFont(FONT, 11.5)
+        self.canv.drawString(0, 10, self.title.upper())
+        self.canv.setLineWidth(.5)
+        self.canv.line(0, 6, self.width, 6)
+
+class Header(Flowable):
+    def __init__(self):
+        super().__init__()
+        self.height = 66
+
+    def wrap(self, available_width, available_height):
+        self.width = available_width
+        return self.width, self.height
+
+    def draw(self):
+        canvas = self.canv
+        canvas.setFillColor(colors.black)
+        canvas.setFont(BOLD, 18)
+        canvas.drawString(0, 47, "Maruthi Yenumula")
+        canvas.setFont(FONT, 10.5)
+        label = "maruthi-portfolio-iota.vercel.app"
+        canvas.drawString(0, 30, label)
+        canvas.linkURL("https://maruthi-portfolio-iota.vercel.app/", (0, 28, pdfmetrics.stringWidth(label, FONT, 10.5), 41), relative=1)
+        email = FACTS["email"]
+        canvas.setFont(FONT, 10)
+        canvas.drawRightString(self.width, 48, "Email: " + email)
+        canvas.linkURL("mailto:" + email, (self.width - pdfmetrics.stringWidth("Email: " + email, FONT, 10), 46, self.width, 59), relative=1)
+        canvas.drawRightString(self.width, 31, "Mobile: +91 84979 87514")
+        links = [
+            ("github.com/maruthi-user", "https://github.com/maruthi-user"),
+            ("LinkedIn", "https://www.linkedin.com/in/maruthi-y-5512a4423"),
+        ]
+        x = 0
+        for index, (label, url) in enumerate(links):
+            if index:
+                canvas.drawString(x, 12, " | ")
+                x += pdfmetrics.stringWidth(" | ", FONT, 10)
+            canvas.drawString(x, 12, label)
+            width = pdfmetrics.stringWidth(label, FONT, 10)
+            canvas.linkURL(url, (x, 10, x + width, 23), relative=1)
+            x += width
+
+class EntryHeading(Flowable):
+    """Two text rows: institution/employer and location, degree/role and dates."""
+    def __init__(self, title, detail, location, period):
+        super().__init__()
+        self.title, self.detail, self.location, self.period = title, detail, location, period
+        self.height = 37
+        self.keepWithNext = True
+
+    def wrap(self, available_width, available_height):
+        self.width = available_width
+        return self.width, self.height
+
+    def draw(self):
+        canvas = self.canv
+        canvas.setFillColor(colors.black)
+        canvas.circle(2, 24, 1.7, stroke=0, fill=1)
+        canvas.setFont(BOLD, 11)
+        canvas.drawString(11, 24, self.title)
+        canvas.setFont(FONT, 10.8)
+        canvas.drawRightString(self.width, 24, self.location)
+        canvas.setFont("ResumeSerif-Italic" if FONT == "ResumeSerif" else "Times-Italic", 10.5)
+        canvas.drawString(11, 10, self.detail)
+        canvas.drawRightString(self.width, 10, self.period)
+
+story = [Header()]
+
+def p(text, style=BODY):
     story.append(Paragraph(text, style))
 
 def b(text):
-    p("- " + text, bullet)
+    story.append(Paragraph(text, BULLET, bulletText="○"))
+
+def section(title):
+    story.append(SectionRule(title))
 
 def link(url, label):
-    return f'<link href="{url}" color="#176b80">{label}</link>'
+    return f'<link href="{url}">{escape(label)}</link>'
 
-p("MARUTHI YENUMULA", name)
-p("Java Full Stack Developer", role)
-p("Hyderabad, India | +91 84979 87514 | " + link("mailto:maruthiy310@gmail.com", "maruthiy310@gmail.com"), small)
-p(link("https://github.com/maruthi-user", "github.com/maruthi-user") + " | " + link("https://www.linkedin.com/in/maruthi-y-5512a4423", "linkedin.com/in/maruthi-y-5512a4423"), small)
+section("Education")
+story.append(EntryHeading("Mohan Babu University", "Master of Computer Applications (MCA)", "Tirupati, India", "2023 - 2025"))
+story.append(EntryHeading("Acharya Nagarjuna University", "Bachelor of Science in Computer Science", "Guntur, India", "2020 - 2023"))
 
-p("PROFILE", section)
-p("Java Full Stack Developer and MCA graduate (2025), building Spring Boot APIs and React applications at First Partner Consulting since February 2026. Own the HRMS Task Management module end to end and contribute React screens, approval workflows and API integration across the HRMS. Open to full-time Java full-stack roles.")
+section("Experience")
+story.append(EntryHeading("First Partner Consulting", FACTS["employmentRole"], "Hyderabad, India", FACTS["employmentPeriod"].replace("–", "-")))
+for office_project in PROJECTS["office"]:
+    for bullet in office_project["resumeBullets"]:
+        b("<b>" + escape(bullet["label"]) + ":</b> " + escape(bullet["text"]))
+b("<b>Deployment:</b> Deployed frontend and backend applications on AWS and DigitalOcean, using Git and GitHub for version control.")
 
-p("TECHNICAL SKILLS", section)
-p("<b>Backend:</b> Java 17, Spring Boot, Spring Security / JWT, Spring Data JPA, Hibernate, REST APIs, Bean Validation, Flyway, Swagger / OpenAPI")
-p("<b>Frontend:</b> React, JavaScript, Redux Toolkit / RTK Query, Tailwind CSS, Radix UI, Vite, HTML, CSS")
-p("<b>Database, delivery &amp; testing:</b> PostgreSQL, SQL, Docker, GitHub Actions, CI/CD, JUnit, Postman, Git, Agile / Scrum")
+section("Projects")
+for personal_project in PROJECTS["personal"]:
+    text = "<b>" + link(personal_project["repo"], personal_project["name"]) + ":</b> " + escape(personal_project["summary"])
+    if personal_project["live"]:
+        text += " " + link(personal_project["live"], "Live demo")
+    story.append(Paragraph(text, PROJECT, bulletText="•"))
 
-p("EXPERIENCE", section)
-p("Software Developer Intern / Trainee | First Partner Consulting", heading)
-p("Hyderabad, India | Feb 2026 - Present")
-b("Built the HRMS Task Management module's Spring Boot API and React interface, with Summary, List, Board, Calendar, Gantt and Workload views.")
-b("Implemented server-side task workflow authorization by role, ownership and reporting relationship, mirrored by permitted actions in the interface.")
-b("Built React screens and integrated Spring Boot APIs for Leave and Comp-off, Attendance, Employee Advances, Claims, Daily Status Reports and the HR dashboard.")
-b("Implemented UI permissions for six roles, scoped My / Team / All views, pending-approval queues and live count badges.")
-b("Created reusable tables with saved column layouts, filters, pagination and Excel export; handled JWT expiry, API errors and duplicate-click prevention.")
+section("Programming Skills")
+p(" | ".join(escape(skill) for skill in FACTS["coreSkills"][:4]))
+p(" | ".join(escape(skill) for skill in FACTS["coreSkills"][4:]))
 
-p("PERSONAL PROJECTS", section)
-p("F2Home | Farmer-to-customer marketplace", heading)
-p(link("https://github.com/maruthi-user/F2Home", "Source: github.com/maruthi-user/F2Home"))
-b("Built farmer, customer and admin interfaces with React; implemented phone OTP login, JWT access/refresh tokens and OTP rate limiting with Spring Boot and Spring Security.")
-b("Used PostgreSQL and Flyway for authentication and user data, with JUnit tests, OpenAPI documentation, Docker and GitHub Actions CI.")
-p("<b>Current scope:</b> Authentication and users use the API; marketplace, cart and order data remain client-side in IndexedDB.")
-
-p("Arogya Mitra | Telugu audio-first health app", heading)
-p(link("https://arogya-mitra-lime.vercel.app/", "Live demo") + " | " + link("https://github.com/maruthi-user/arogya-mitra", "Source: github.com/maruthi-user/arogya-mitra"))
-b("Built a Telugu/English interface with recorded prompts, voice search, large icons, provider search and booking screens using HTML, CSS, JavaScript and the Web Speech API.")
-p("<b>Current scope:</b> Frontend prototype with sample providers and browser storage; no real appointments are made.")
-
-p("EDUCATION", section)
-p("<b>Master of Computer Applications</b> | Mohan Babu University, Tirupati | 2023 - 2025")
-p("<b>B.Sc Computer Science</b> | Acharya Nagarjuna University, Guntur | 2020 - 2023")
-
-doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4, rightMargin=40, leftMargin=40, topMargin=30, bottomMargin=28, title="Maruthi Yenumula - Java Full Stack Developer", author="Maruthi Yenumula")
+doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4, rightMargin=42, leftMargin=42, topMargin=32, bottomMargin=32, title="Maruthi Yenumula - Java Full Stack Developer", author="Maruthi Yenumula")
 doc.build(story)
 print(OUTPUT)

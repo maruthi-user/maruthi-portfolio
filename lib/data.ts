@@ -1,12 +1,19 @@
 // All portfolio content lives here. Edit this file to update the site.
 
-import { experiencePeriod } from "./experience";
+import { experiencePeriod, experienceStartLabel } from "./experience";
+import facts from "./profile-facts.json";
+import projectFacts from "./project-facts.json";
+
+export const hrmsWork = projectFacts.office[0];
+const posFacts = projectFacts.office[1];
+const f2homeFacts = projectFacts.personal[0];
+const arogyaFacts = projectFacts.personal[1];
 
 export const profile = {
   name: "Maruthi Yenumula",
   role: "Java Full Stack Developer",
   location: "Hyderabad, India",
-  email: "maruthiy310@gmail.com",
+  email: facts.email,
   github: "https://github.com/maruthi-user",
   linkedin: "https://www.linkedin.com/in/maruthi-y-5512a4423",
   photo: "/profile-office.png" as string | null,
@@ -14,29 +21,30 @@ export const profile = {
   // While this is null the "Download resume" buttons are hidden.
   resumeUrl: "/Maruthi_Yenumula_Resume.pdf" as string | null,
   tagline:
-    "I build Spring Boot APIs and React applications. At First Partner Consulting, I contribute to an HRMS and own its Task Management module end to end.",
+    "I build React interfaces, Spring Boot APIs and PostgreSQL integrations for HRMS and POS applications at First Partner Consulting.",
   about: [
-    "I'm an MCA graduate (2025) and a Software Developer Intern / Trainee at First Partner Consulting, Hyderabad, since February 2026. I build React workflows across the HRMS and develop its Task Management API and interface end to end.",
-    "Outside work I build my own products end to end: a farmer-to-customer marketplace with OTP login, and a Telugu audio-first health app for villages. I like projects where the user is not a developer.",
+    `I'm an MCA graduate (2025) and a ${facts.employmentRole} at First Partner Consulting, Hyderabad, since ${experienceStartLabel}. I build employee and HR workflows, develop Task Management APIs and interfaces, and contribute to POS billing and stock validation.`,
+    "I connect interfaces to REST APIs using Swagger contracts, work with PostgreSQL, use Git and GitHub, and deploy applications on AWS and DigitalOcean. Outside work, I build F2Home, an e-commerce learning project, and explore accessible healthcare interfaces through Arogya Mitra.",
   ],
 };
 
 export const experience = {
   company: "First Partner Consulting",
-  role: "Software Developer Intern / Trainee",
+  role: facts.employmentRole,
+  employmentType: facts.employmentType,
   location: "Hyderabad, India",
   period: experiencePeriod,
   summary:
-    "Building an HRMS in Agile sprints with backend, QA and product teams. My work spans React interfaces and API integration across the HRMS, plus end-to-end development of its Task Management module.",
+    "Developing HRMS and POS applications with React, Spring Boot and PostgreSQL, from API integration and workflow validation to deployment on AWS and DigitalOcean.",
   contributions: [
-    "Delivered the Task Management API and React interface, with six views covering planning, tracking and workload.",
-    "Built role-aware screens and approval queues across leave, attendance, advances, claims and daily status reports.",
-    "Created shared tables, filters and saved column layouts for use across HRMS modules.",
+    "Built employee and HR interfaces for attendance, leave, claims, advances and tasks, with users, onboarding, reports and DSR management in the same application.",
+    "Developed the Task Management API and interface, with role-aware workflows, activity updates and six planning and tracking views.",
+    "Contributed POS counter and floor billing changes, branch-stock availability checks, raw-material selection and manufacturing UI/API improvements.",
   ],
   projects: [
     {
       slug: "hrms",
-      name: "HRMS",
+      name: hrmsWork.name,
       subtitle: "Human Resource Management System · frontend and API integration",
       href: "/case-studies/hrms",
       stack: ["React 19", "Vite", "Redux Toolkit / RTK Query", "Tailwind CSS", "Radix UI", "Spring Boot REST APIs", "Swagger / OpenAPI"],
@@ -58,12 +66,20 @@ export type Shot = {
   caption: string;
 };
 
+export const posWork = {
+  name: posFacts.name,
+  subtitle: "Counter sales, floor orders and branch stock.",
+  summary: posFacts.summary,
+  highlights: posFacts.resumeBullets.map((bullet) => bullet.text),
+};
+
 export type Project = {
   slug: string;
   name: string;
   tag: string;
   year: string;
   pitch: string;
+  coreTechnologies: string[];
   why: string;
   highlights: string[];
   status: string;
@@ -79,23 +95,23 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "f2home",
-    name: "F2Home",
-    tag: "Full stack",
+    name: f2homeFacts.name,
+    tag: "Full-stack marketplace",
     year: "2026",
-    pitch:
-      "A farmer-to-customer marketplace where farmers list produce, customers buy directly, and an admin approves new farmers.",
+    pitch: f2homeFacts.summary,
+    coreTechnologies: f2homeFacts.coreTechnologies,
     why: "Local farmers lose a large share of the price to middlemen. I wanted a simple marketplace that works for farmers with only a phone number.",
     highlights: [
-      "Phone number + OTP login with JWT access/refresh tokens, a custom Spring Security filter chain and Bucket4j rate limiting on OTP endpoints.",
-      "Separate experiences for farmers, customers and admins: marketplace, cart with minimum-order rules, order requests, My Farm sales dashboard and delivery radius settings.",
+      "OTP-verified registration and password sign-in, with BCrypt password hashing, JWT access tokens, rotating refresh tokens and rate-limited OTP requests.",
+      "Separate farmer, customer and admin experiences: product listings, cart, checkout quotes, order placement, farmer decisions, saved delivery addresses and farm delivery settings, connected to Spring Boot APIs.",
       "Perishables (vegetables and fruits) auto-expire after 48 hours, so stale listings never reach customers.",
       "PostgreSQL schema under Flyway migrations, springdoc OpenAPI docs, JUnit tests, Actuator health checks, Spring profiles and GitHub Actions CI.",
       "Dockerised API served together with the built React app from one deploy. Dark mode included.",
     ],
     status:
-      "Auth and user backend run on Spring Boot and PostgreSQL. Marketplace, cart and order data currently live client-side (IndexedDB); moving them onto the API is the next step.",
-    decision: "OTP sign-in lets farmers use a phone number instead of remembering a password. Rate limits protect the OTP endpoints. The current IndexedDB marketplace makes the interface demonstrable, but orders are not yet shared between devices.",
-    nextStep: "Move listings, carts and orders onto the API before treating the marketplace as a multi-user product.",
+      "Personal full-stack learning project. The current source includes PostgreSQL-backed products and orders, checkout validation, stock updates, farmer approval and order fulfillment workflows.",
+    decision: "The server calculates checkout quotes and checks stock before placing an order. An idempotency key and database transaction prevent a repeated checkout attempt from creating a second order, while ownership checks limit each customer to their own orders.",
+    nextStep: "Continue validating the order lifecycle, delivery rules and concurrent checkout behavior before wider use.",
     stack: [
       "Java 17",
       "Spring Boot",
@@ -110,8 +126,8 @@ export const projects: Project[] = [
       "Docker",
       "GitHub Actions",
     ],
-    repo: "https://github.com/maruthi-user/F2Home",
-    live: null,
+    repo: f2homeFacts.repo,
+    live: f2homeFacts.live,
     shots: [
       { src: "/projects/f2home/marketplace.webp", w: 1600, h: 799, caption: "Marketplace with category filters and live counts" },
       { src: "/projects/f2home/signup.webp", w: 1600, h: 797, caption: "Sign-up: phone number, role choice, then OTP verification" },
@@ -124,26 +140,26 @@ export const projects: Project[] = [
   },
   {
     slug: "arogya-mitra",
-    name: "Arogya Mitra",
-    tag: "Accessibility prototype",
+    name: arogyaFacts.name,
+    tag: "Healthcare development project",
     year: "2026",
-    pitch:
-      "A Telugu, audio-first app that helps villagers find nearby doctors, clinics and pharmacies, built for people who may not read well.",
+    pitch: arogyaFacts.summary,
+    coreTechnologies: arogyaFacts.coreTechnologies,
     why: "Health information is hard to reach for low-literacy users. Every screen uses large icons, spoken prompts and one clear action.",
     highlights: [
       "Telugu and English, with recorded voice prompts and a speaker button on every screen.",
       "Voice search in te-IN: say a symptom, a medicine or \"108\".",
       "Symptom picker with highlighted danger signs that route straight to the 108 emergency screen.",
       "Nearby providers sorted by open status and distance, one-tap call, and slot booking with a My bookings list.",
-      "Medicine search showing which pharmacy has it. Plain HTML, CSS and JavaScript with a tiny Node server, no build step.",
+      "The current source adds React interfaces, a Spring Boot backend, PostgreSQL support, patient registration, provider onboarding and role-scoped booking APIs.",
     ],
     status:
-      "Frontend only: all data is stored in the browser (localStorage) and the doctor list is sample data.",
+      "The current source is a full-stack development project with patient, provider, verifier and admin workflows. The public demo is separate from the local backend; it does not establish real healthcare availability.",
     decision: "Recorded prompts and a speaker button make the interface usable without relying only on reading. Voice search adds a second input option; icons and touch controls remain available when speech recognition is unavailable.",
-    nextStep: "Validate the flows with Telugu-speaking users, then connect verified provider and booking data. The current prototype does not make real appointments.",
-    stack: ["HTML5", "CSS3", "JavaScript (ES6+)", "Web Speech API", "localStorage", "Node.js"],
-    repo: "https://github.com/maruthi-user/arogya-mitra",
-    live: "https://arogya-mitra-lime.vercel.app/",
+    nextStep: "Validate the complete patient and provider flows with Telugu-speaking users and verify backend deployment before inviting real bookings.",
+    stack: ["React.js", "JavaScript", "Spring Boot", "PostgreSQL", "Spring Security", "Web Speech API", "Flyway"],
+    repo: arogyaFacts.repo,
+    live: arogyaFacts.live,
     phone: true,
     shots: [
       { src: "/projects/arogya/home.webp", w: 638, h: 991, caption: "Home: emergency 108, doctor, medicine, bookings" },
@@ -156,24 +172,8 @@ export const projects: Project[] = [
   },
 ];
 
-// `strong` = used in my shipped projects or day-to-day work. `familiar` = learned or used in a smaller way.
-// Move a skill between the two lists to change how it is shown.
-export const skills: { group: string; strong: string[]; familiar: string[] }[] = [
-  {
-    group: "Backend",
-    strong: ["Java 17", "Spring Boot", "Spring Security (JWT)", "Spring Data JPA", "Hibernate", "REST APIs", "Bean Validation", "Flyway", "Swagger / OpenAPI"],
-    familiar: ["Maven"],
-  },
-  {
-    group: "Frontend",
-    strong: ["React.js", "Redux Toolkit / RTK Query", "Tailwind CSS", "Vite", "JavaScript (ES6+)", "HTML5", "CSS3"],
-    familiar: ["Next.js"],
-  },
-  { group: "Databases", strong: ["PostgreSQL", "SQL"], familiar: ["MySQL", "MongoDB"] },
-  { group: "DevOps & Cloud", strong: ["Docker", "GitHub Actions", "CI/CD"], familiar: ["Kubernetes", "Jenkins", "AWS EC2 / ELB / S3", "Render"] },
-  { group: "Testing & Tools", strong: ["JUnit", "Postman", "Git & GitHub", "Agile / Scrum"], familiar: ["VS Code"] },
-  { group: "GenAI", strong: [], familiar: ["LangChain", "LLM API integration", "Prompt engineering"] },
-];
+// Seven core skill groups, shared with the downloadable resume.
+export const skills = facts.coreSkills;
 
 export const education = [
   {

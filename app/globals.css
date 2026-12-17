@@ -272,6 +272,9 @@ button:disabled { cursor: default; }
 .hrms-modules small { display: block; margin-top: .15rem; color: var(--muted); font-size: .75rem; }
 .module-plus { color: var(--accent); font-size: 1.4rem; }
 .module-footnote { margin-top: 1rem; color: var(--muted); font-size: .75rem; }
+.pos-feature { margin-top: 1.25rem; }
+.pos-contributions { align-self: center; }
+.pos-contributions h4 { font-weight: 600; font-size: 1rem; }
 
 .personal-project { padding-block: 3.5rem 0; border-bottom: 1px solid var(--line); }
 .project-main { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); margin-bottom: 2rem; }
@@ -321,6 +324,10 @@ details[open] > summary .detail-symbol { transform: rotate(45deg); }
 .record-location { margin-top: 1rem; font-size: .8125rem; }
 .skill-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; border-top: 1px solid var(--line); padding-block: 2rem; }
 .skill-columns h3 { font-size: 1rem; font-weight: 500; margin-bottom: .75rem; }
+.core-skills { border-top: 1px solid var(--line); padding-block: 2rem; }
+.core-skills h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+.core-skills ul { display: flex; flex-wrap: wrap; gap: .65rem; }
+.core-skills li { border: 1px solid var(--line); border-radius: .5rem; padding: .65rem .9rem; font-size: 1rem; background: var(--surface); }
 .skill-columns p { color: var(--muted); font-size: .875rem; line-height: 1.85; }
 .education-row { display: grid; grid-template-columns: .7fr 1fr 1fr; gap: 1.5rem; padding-block: 1.7rem; border-block: 1px solid var(--line); }
 .education-row h3 { font-size: 1rem; font-weight: 500; }

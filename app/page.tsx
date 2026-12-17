@@ -5,7 +5,7 @@ import CinematicMotion from "@/components/CinematicMotion";
 import ExperienceDuration from "@/components/ExperienceDuration";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import { Btn } from "@/components/ui";
-import { education, experience, profile, projects, skills } from "@/lib/data";
+import { education, experience, profile, projects, skills, posWork, hrmsWork } from "@/lib/data";
 
 const hrms = experience.projects[0];
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -24,7 +24,7 @@ export default function Home() {
         <section className="cinema-hero" aria-labelledby="hero-title">
           <div className="hero-topline">
             <p className="eyebrow">Java full stack developer</p>
-            <p className="availability"><span aria-hidden />Open to full-time roles</p>
+            <p className="availability"><span aria-hidden />Open to developer opportunities</p>
           </div>
           <h1 className="hero-title" id="hero-title">
             <span className="hero-name" data-reveal="chars">MARUTHI</span>
@@ -66,7 +66,7 @@ export default function Home() {
               <p className="eyebrow">Client project · {experience.company}</p>
               <h3 data-reveal="chars">HRMS</h3>
               <p className="project-subtitle">One system. Many responsibilities.</p>
-              <p data-reveal="lines">I build React screens and integrate Spring Boot APIs across the HRMS. For Task Management, I built the API and interface end to end.</p>
+              <p data-reveal="lines">{hrmsWork.summary}</p>
               <ul className="stack-list" aria-label="HRMS technologies"><li>React</li><li>Spring Boot</li><li>RTK Query</li></ul>
               <Link className="action action-solid" href={hrms.href}>Explore the case study</Link>
             </div>
@@ -79,6 +79,20 @@ export default function Home() {
                 </a>
               ))}
               <p className="module-footnote">Six roles. Permissions at every step.</p>
+            </div>
+          </article>
+          <article className="hrms-feature pos-feature" id="pos">
+            <div className="hrms-story">
+              <p className="eyebrow">Office project · {experience.company}</p>
+              <h3 data-reveal="chars">{posWork.name}</h3>
+              <p className="project-subtitle">{posWork.subtitle}</p>
+              <p data-reveal="lines">{posWork.summary}</p>
+              <ul className="stack-list" aria-label="POS technologies"><li>React.js</li><li>Spring Boot</li><li>PostgreSQL</li></ul>
+            </div>
+            <div className="pos-contributions" data-enter>
+              <h4>My contributions</h4>
+              <ul className="contribution-list">{posWork.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+              <p className="module-footnote">Developed with the office team.</p>
             </div>
           </article>
           <div className="personal-projects">
@@ -106,11 +120,10 @@ export default function Home() {
               <p className="record-location">{experience.location}</p>
             </div>
           </div>
-          <div id="skills" className="skill-columns">
-            {skills.filter((group) => group.strong.length > 0).map((group) => (
-              <div key={group.group} data-enter><h3>{group.group}</h3><p>{group.strong.join(" · ")}</p></div>
-            ))}
-          </div>
+          <section id="skills" className="core-skills" aria-labelledby="skills-title">
+            <h3 id="skills-title">Core skills</h3>
+            <ul>{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+          </section>
           <div id="education" className="education-row">
             <p className="eyebrow">Education</p>
             {education.map((entry) => <div key={entry.degree}><h3>{entry.short}</h3><p>{entry.school}</p><span>{entry.period}</span></div>)}

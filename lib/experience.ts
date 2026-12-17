@@ -1,15 +1,32 @@
-// Only the joining month is known, so measure elapsed calendar months in India.
-// This is a joining date, not a duration that needs monthly editing.
-export const experienceStart = { year: 2026, month: 2 };
-export const experiencePeriod = "Feb 2026 – Present";
+import facts from "./profile-facts.json";
+
+const [year, month, day] = facts.employmentStart.split("-").map(Number);
+export const experienceStart = { year, month, day };
+export const experienceStartLabel = facts.employmentStartLabel;
+export const experiencePeriod = facts.employmentPeriod;
+
+function indiaDateParts(date: Date) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "numeric", day: "numeric",
+  }).formatToParts(date);
+  return {
+    year: Number(parts.find((part) => part.type === "year")?.value),
+    month: Number(parts.find((part) => part.type === "month")?.value),
+    day: Number(parts.find((part) => part.type === "day")?.value),
+  };
+}
 
 export function experienceMonthsAt(date: Date): number {
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: "Asia/Kolkata", year: "numeric", month: "numeric",
-  }).formatToParts(date);
-  const year = Number(parts.find((part) => part.type === "year")?.value);
-  const month = Number(parts.find((part) => part.type === "month")?.value);
-  return Math.max(0, (year - experienceStart.year) * 12 + month - experienceStart.month);
+  const current = indiaDateParts(date);
+  const months = (current.year - experienceStart.year) * 12 + current.month - experienceStart.month;
+  return Math.max(0, months - (current.day < experienceStart.day ? 1 : 0));
+}
+
+export function nextExperienceUpdateAt(date: Date): Date {
+  const current = indiaDateParts(date);
+  const monthIndex = current.month - 1 + (current.day >= experienceStart.day ? 1 : 0);
+  // India is UTC+05:30. The displayed duration changes on the fifth at midnight.
+  return new Date(Date.UTC(current.year, monthIndex, experienceStart.day) - 330 * 60_000);
 }
 
 export function formatExperience(months: number): string {

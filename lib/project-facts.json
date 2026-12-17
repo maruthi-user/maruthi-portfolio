@@ -1,0 +1,41 @@
+{
+  "office": [
+    {
+      "slug": "hrms",
+      "name": "HRMS",
+      "summary": "Employee self-service and HR administration in one application, covering attendance, leave, claims, advances, Task Management, users, onboarding, reports and DSR.",
+      "resumeBullets": [
+        { "label": "HRMS", "text": "Developed React.js workflows for attendance, leave, claims and employee advances; built a separate HR interface for user management, onboarding, reporting and daily status reports (DSR) within the same application." },
+        { "label": "Task Management", "text": "Built the API and interface with six planning and tracking views; enforced task transitions by role, assignee, reviewer and approver, with matching actions in the UI." },
+        { "label": "API Integration", "text": "Integrated Spring Boot REST APIs using Swagger/OpenAPI contracts; standardized tables, filters, exports and validation, with session-expiry handling and readable API error messages." }
+      ]
+    },
+    {
+      "slug": "pos",
+      "name": "POS Billing",
+      "summary": "Retail counter and floor billing with branch-stock availability checks, manufacturing workflows and expiry-batch review.",
+      "resumeBullets": [
+        { "label": "POS Billing", "text": "Connected branch-stock availability to counter and floor billing, disabling unavailable items in React screens and updating backend checks to prevent invalid sales." },
+        { "label": "Manufacturing and Stock", "text": "Added manual raw-material selection and expiry-batch review across React forms and Spring Boot services; updated frontend and backend regression tests for the changed workflows." }
+      ]
+    }
+  ],
+  "personal": [
+    {
+      "slug": "f2home",
+      "name": "F2Home",
+      "summary": "Farmer-to-customer marketplace built with React.js, Spring Boot and PostgreSQL. Implemented listings, checkout, order tracking, JWT authorization and OTP-verified registration; added duplicate-order protection, transactional stock updates and a combined Docker build.",
+      "coreTechnologies": ["React.js", "Spring Boot", "PostgreSQL"],
+      "repo": "https://github.com/maruthi-user/F2Home",
+      "live": null
+    },
+    {
+      "slug": "arogya-mitra",
+      "name": "Arogya Mitra",
+      "summary": "Telugu/English healthcare application with voice-assisted provider discovery and appointment requests. Built Spring Boot APIs for patient registration, provider onboarding and bookings with role-scoped access.",
+      "coreTechnologies": ["React.js", "Spring Boot", "PostgreSQL"],
+      "repo": "https://github.com/maruthi-user/arogya-mitra",
+      "live": "https://arogya-mitra-lime.vercel.app/"
+    }
+  ]
+}
